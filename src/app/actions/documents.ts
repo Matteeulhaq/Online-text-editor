@@ -32,8 +32,8 @@ export async function deleteDocumentAction(documentId: string) {
 
 export async function updateDocumentContentAction(
   documentId: string,
-  content: unknown,
+  rawContent: string,
 ) {
   const user = await getCurrentUser();
-  await updateDocumentContent(documentId, user.id, content);
+  await updateDocumentContent(documentId, user.id, rawContent);
 }

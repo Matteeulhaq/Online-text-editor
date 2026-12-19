@@ -115,7 +115,7 @@ export function DocumentEditor({
   canEdit: boolean;
 }) {
   const [status, setStatus] = useState<SaveStatus>({ state: "idle" });
-  const pendingContent = useRef<Record<string, unknown> | null>(null);
+  const pendingContent = useRef<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const editor = useEditor({
@@ -128,7 +128,12 @@ export function DocumentEditor({
     ],
     onUpdate: ({ editor }) => {
       if (!canEdit) return;
-      pendingContent.current = editor.getJSON() as Record<string, unknown>;
+      // Stringify before crossing the Server Action boundary: Next 16 dev
+      // otherwise serializes parts of the TipTap JSON (heading attrs) as
+      // temporary client references, which the server then cannot read
+      // ("Cannot access toStringTag on the server"). A string cannot carry
+      // that state; the data layer parses and validates it.
+      pendingContent.current = JSON.stringify(editor.getJSON());
       setStatus({ state: "dirty" });
 
       if (debounceRef.current) clearTimeout(debounceRef.current);

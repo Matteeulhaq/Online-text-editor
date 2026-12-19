@@ -106,11 +106,21 @@ export async function deleteDocument(documentId: string, userId: string): Promis
   await prisma.document.delete({ where: { id: documentId } });
 }
 
+// TipTap JSON crosses the action boundary as a string: React's Flight
+// serializer in Next 16 dev otherwise encodes parts of it (heading attrs)
+// as temporary client references the server cannot read.
 export async function updateDocumentContent(
   documentId: string,
   userId: string,
-  content: unknown,
+  rawContent: string,
 ): Promise<void> {
+  let content: unknown;
+  try {
+    content = JSON.parse(rawContent);
+  } catch {
+    throw new Error("Invalid document content.");
+  }
+
   if (
     typeof content !== "object" ||
     content === null ||
