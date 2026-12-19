@@ -1,0 +1,18 @@
+diff --git a/node_modules/vitest/dist/module-evaluator.js b/node_modules/vitest/dist/module-evaluator.js
+index d7703b7..ce509c6 100644
+--- a/node_modules/vitest/dist/module-evaluator.js
++++ b/node_modules/vitest/dist/module-evaluator.js
+@@ -69,7 +69,12 @@ class VitestModuleEvaluator {
+ 	}
+ 	async runExternalModule(id) {
+ 		if (id in this.stubs) return this.stubs[id];
+-		const file = this.convertIdToImportUrl(id);
++		// Windows drive-letter case: vite-node evaluates modules under lowercase
++		// "file:///c:/..." ids while natively imported externals resolve under
++		// "file:///C:/...". Node treats those as distinct modules, so @vitest/runner
++		// loads twice and describe loses the runner state set by collectTests.
++		// Lowercase the drive letter so externals share the vite-node instance.
++		const file = this.convertIdToImportUrl(id).replace(/^file:\/\/\/([A-Za-z]):/, (_m, d) => `file:///${d.toLowerCase()}:`);
+ 		const importer = (this._evaluatedModules?.getModuleById(id)?.importers)?.values().next().value;
+ 		const filename = id.startsWith("file://") ? fileURLToPath(id) : id;
+ 		const finishModuleExecutionInfo = this.debug.startCalculateModuleExecutionInfo(filename, {

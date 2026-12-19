@@ -1,0 +1,31 @@
+# AI LOG
+
+Decision and change record for the Ajaia doc-editor take-home. Maintained throughout the project; raw material for the AI workflow note. New entries go on top.
+
+Entry format: **date · decision/change · driven by · rationale · verified how**
+
+---
+
+- **2026-12-19 · Vitest 4.1.12 + vite 7 pinned, with a committed patch-package fix for a Windows drive-letter-case bug** · AI diagnosis, mechanical fix · `npm i vitest` serves 5.1.2, but BOTH vitest 4 and 5 failed identically here: vite-node evaluates modules under lowercase `file:///c:/...` ids while natively imported externals resolve under `file:///C:/...`; Node treats those as distinct modules, so `@vitest/runner` loaded twice and `describe` lost the runner state set by `collectTests`. Root-caused via temporary in-package logging. Fix: lowercase the drive letter of external import URLs in `vitest/dist/module-evaluator.js` (`runExternalModule`), committed as `patches/vitest+4.1.12.patch` applied via postinstall · verified: `npm test` 3/3 passing, single-test command verified.
+
+- **2026-12-19 · Prisma 8 RC rejected; pinned Prisma 7.10.1 stable** · user decision (AI surfaced the choice) · `npm i prisma` serves an 8.0.0-RC of a contract-first rewrite (no schema.prisma; new `@prisma/orm-*` packages, migration model, config format). Too risky for a graded 4–6h build. Prisma 7 kept the planned schema.prisma workflow; client is Rust-free so it requires the `@prisma/adapter-pg` driver adapter (chosen over `@prisma/adapter-neon` for simplicity; works over Neon's pooled connection locally and on Vercel) · verified: migrate dev + db seed succeeded against Neon, 4 users in DB.
+
+- **2026-12-19 · DATABASE_URL handled via .env (gitignored) after real credentials briefly landed in .env.example** · AI correction · .env.example is committed by design and must never hold secrets; placeholder restored, real pooled connection string lives only in .env · verified: .env ignored by git (`git status` clean of secrets).
+
+- **2026-12-19 · Deleted stray `ajaia/` subfolder** · user decision · contained only a leftover `node_modules/next` from an interrupted create-next-app run · verified: directory listing after deletion.
+
+- **2026-12-19 · Test framework: Vitest** · user decision · official Next.js guide (`app/guides/testing/vitest.md`) documents first-class support incl. this Next version's breaking changes; Node v24.15.0 locally meets Vitest 5's minimum · verified at M1 setup (tests pass).
+
+- **2026-12-19 · ORM: Prisma** · user decision · mature migrations + typed client; pairs with Neon Postgres · verified at M1 setup (migrate + seed succeed).
+
+- **2026-12-19 · Database: Postgres on Neon (free tier)** · user decision (accepted AI recommendation) · serverless-compatible so it works on Vercel; free for reviewers; SQLite rejected because Vercel's filesystem is ephemeral · verified at M1 (connection + migration).
+
+- **2026-12-19 · Auth simulation: seeded user switcher (no passwords)** · user decision (accepted AI recommendation) · brief explicitly allows simulated users; fastest path; makes sharing demos trivial; cookie holds seeded user id, unsigned — no security claim, documented in architecture note · verified: switch persists across refresh.
+
+- **2026-12-19 · Editor: TipTap** · user decision (accepted AI recommendation) · best doc-editor feel per hour in the 4–6h timebox; MIT core; stores HTML/JSON · verified in M3.
+
+- **2026-12-19 · Deployment: Vercel** · user decision (accepted AI recommendation) · easiest free path for Next.js; requires GitHub repo (created at deploy time, M6) and serverless-compatible DB (Neon) · verified in M6.
+
+- **2026-12-19 · Module split M1–M6 with build order M1→M2→M3→M5→M4→M6** · AI proposal, user approved · sharing before upload: it is the deeper graded requirement; upload has simpler fallback · verified: per-module review gates (user approves each module before next).
+
+- **2026-12-19 · Stack scaffold: Next.js 16.5.3 (App Router, cacheComponents, Turbopack, Tailwind 4, TS)** · pre-existing scaffold (create-next-app) · given starting point · verified: initial commit of pristine scaffold before any changes.
