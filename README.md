@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor inspired by Google Docs, built for the Ajaia Full Stack Product Engineer take-home. Create, rename, and edit rich-text documents with autosave, share them with other users as viewers or editors, and see owned vs. shared documents at a glance.
 
-**Live demo:** <!-- TODO: paste Vercel URL after deploy --> _pending deployment_
+**Live demo:** [https://ajaia-wheat.vercel.app](https://ajaia-wheat.vercel.app)
 
 **Reviewer accounts** (no passwords — pick a user from the header dropdown):
 

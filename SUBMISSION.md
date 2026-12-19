@@ -11,7 +11,7 @@ Exactly what is included in this submission and where to find it.
 | Architecture note | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | AI workflow note | [AI_WORKFLOW.md](AI_WORKFLOW.md) (day-by-day ledger: [AI_LOG.md](AI_LOG.md)) |
 | This file | [SUBMISSION.md](SUBMISSION.md) |
-| Live deployment | <!-- TODO: paste Vercel URL --> |
+| Live deployment | [https://ajaia-wheat.vercel.app](https://ajaia-wheat.vercel.app) |
 | Walkthrough video | [walkthrough-video-url.txt](walkthrough-video-url.txt) (script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)) |
 | Reviewer credentials | [README.md § Reviewer accounts](README.md#reviewer-accounts) — no passwords; the header dropdown switches users |
 

@@ -6,6 +6,8 @@ Entry format: **date · decision/change · driven by · rationale · verified ho
 
 ---
 
+- **2026-12-19 · Deployed to Vercel at https://ajaia-wheat.vercel.app** · user executed dashboard import (per approved M6 plan), AI verified · GitHub repo `Matteeulhaq/AJAIA` (private, per user decision) pushed through M6; same Neon DB serves prod so seed users were already present · verified live: home renders Owned/Shared sections with all 4 seeded users, owner doc access 200, stranger/nonexistent doc 404 UI, bogus cookie falls back to first user.
+
 - **2026-12-19 · M5 sharing: VIEWER/EDITOR roles only, no owner transfer** · scope cut per approved plan · the schema enum from M1 covers both graded requirements (grant access + visible distinction); owner transfer/comments add surface without adding grade weight · verified: partition tests + full suite green; curl checks pending browser pass.
 
 - **2026-12-19 · Delete tightened to owner-only (editors keep rename/edit)** · AI decision in M5 · an EDITOR share who can delete a document out of from under the owner is surprising behavior; Google-Docs-style editors may rename and edit content but not destroy · verified: `requireAccess(level: "own" | "edit")` in `src/lib/documents.ts`, permission matrix tests still green.
