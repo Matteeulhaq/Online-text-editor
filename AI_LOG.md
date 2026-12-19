@@ -6,6 +6,14 @@ Entry format: **date · decision/change · driven by · rationale · verified ho
 
 ---
 
+- **2026-12-19 · TipTap v3 (3.35.3) as installed, not v2 API from memory** · AI discipline, per plan · v3 bundles underline + all required marks/nodes in StarterKit, Placeholder moved to `@tiptap/extensions/placeholder`, React 19 supported — but API details verified from the installed packages' `.d.ts` before writing the component (`useEditorState` for toolbar reactivity, `immediatelyRender: false` for SSR) · verified: lint/build/tests green, editor mounts on the doc page.
+
+- **2026-12-19 · Document content stored as TipTap JSON in the `Document.content` Json column** · per approved plan · lossless round-trip for the graded save/reopen flow, matches the column type set in M1's schema, and gives M4 imports (`.md`/`.txt` → TipTap JSON) a single storage format; Postgres jsonb normalizes key order on write (harmless — TipTap parses JSON) · verified: semantic round-trip via scratch script.
+
+- **2026-12-19 · Autosave: debounced Server Action (1s), no revalidatePath on content saves** · AI decision · revalidating the route mid-typing would re-render the page and fight the editor; the action writes and the status line reports Saving…/Saved/errors; pending save flushed on unmount · verified: data-layer access checks exercised via scratch script (owner saves, non-owner blocked, invalid payload rejected) — live typing needs the user's browser.
+
+- **2026-12-19 · Documents list moved from /documents to /, redirect page deleted** · AI fix · with cacheComponents, a bare `redirect()` page failed the `instant` prerender validation (NEXT_REDIRECT during target render) and logged noise on every `/` hit; making the list the home route removes both the error and a redirect hop; `/documents/[id]` URLs unchanged · verified: build passes, `/` returns 200, dev log clean after restart.
+
 - **2026-12-19 · M2 scope cut: no content editing until M3** · AI proposal, user approved via module plan · document pages ship title CRUD + placeholder body; TipTap + content save/reopen is M3, so the graded "save and reopen" flow is covered once rather than twice with a throwaway textarea · verified: build + lint + 10 tests pass; owner/non-owner rendering verified via curl.
 
 - **2026-12-19 · Permission logic extracted to pure `resolveAccess()` in M2, ahead of M5** · AI proposal · lets the meaningful automated test (role matrix: owner/editor-share/viewer-share/stranger/no-user) exist now; M5 plugs real share rows into the same call sites without rewrites · verified: 7 permissions tests green.

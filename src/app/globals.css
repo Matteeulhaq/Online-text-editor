@@ -24,3 +24,89 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* TipTap / ProseMirror */
+.document-editor-content .ProseMirror {
+  min-height: 20rem;
+  outline: none;
+}
+
+.document-editor-content .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: #9ca3af;
+}
+
+.document-editor-content .ProseMirror h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+
+.document-editor-content .ProseMirror h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.document-editor-content .ProseMirror h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.8rem 0 0.3rem;
+}
+
+.document-editor-content .ProseMirror p {
+  margin: 0.4rem 0;
+  line-height: 1.6;
+}
+
+.document-editor-content .ProseMirror ul,
+.document-editor-content .ProseMirror ol {
+  padding-left: 1.5rem;
+  margin: 0.4rem 0;
+}
+
+.document-editor-content .ProseMirror ul {
+  list-style: disc;
+}
+
+.document-editor-content .ProseMirror ol {
+  list-style: decimal;
+}
+
+.document-editor-content .ProseMirror blockquote {
+  border-left: 3px solid #d4d4d8;
+  padding-left: 1rem;
+  color: #71717a;
+  margin: 0.6rem 0;
+}
+
+.document-editor-content .ProseMirror hr {
+  border-color: #e4e4e7;
+  margin: 1rem 0;
+}
+
+.document-editor-content .ProseMirror code {
+  background: #f4f4f5;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.875em;
+}
+
+.document-editor-content .ProseMirror pre {
+  background: #18181b;
+  color: #fafafa;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 0.6rem 0;
+}
+
+.document-editor-content .ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+

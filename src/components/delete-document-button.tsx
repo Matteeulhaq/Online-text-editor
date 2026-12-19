@@ -12,7 +12,7 @@ export function DeleteDocumentButton({ documentId }: { documentId: string }) {
     if (!window.confirm("Delete this document? This cannot be undone.")) return;
     startTransition(async () => {
       await deleteDocumentAction(documentId);
-      router.push("/documents");
+      router.push("/");
     });
   }
 

@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getDocumentForUser } from "@/lib/documents";
 import { DocumentTitle } from "@/components/document-title";
 import { DeleteDocumentButton } from "@/components/delete-document-button";
+import { DocumentEditor } from "@/components/document-editor";
 
 export const metadata = { title: "Document" };
 
@@ -35,10 +36,15 @@ async function DocumentView({
         Created {new Date(doc.createdAt).toLocaleString()} · Updated{" "}
         {new Date(doc.updatedAt).toLocaleString()}
       </p>
-      <div className="min-h-96 rounded-xl border border-zinc-200 bg-white p-8 text-sm text-zinc-400 dark:border-zinc-800 dark:bg-zinc-950">
-        Rich text editing arrives in the editor module (M3). Content is stored
-        but empty for now.
-      </div>
+      <DocumentEditor
+        documentId={doc.id}
+        initialContent={
+          doc.content && typeof doc.content === "object" && !Array.isArray(doc.content)
+            ? (doc.content as Record<string, unknown>)
+            : null
+        }
+        canEdit={doc.access.canEdit}
+      />
     </div>
   );
 }
@@ -49,7 +55,7 @@ export default function DocumentPage({
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-10">
       <Link
-        href="/documents"
+        href="/"
         className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
       >
         ← All documents

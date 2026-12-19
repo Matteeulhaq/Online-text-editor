@@ -105,3 +105,24 @@ export async function deleteDocument(documentId: string, userId: string): Promis
   await requireOwner(documentId, userId);
   await prisma.document.delete({ where: { id: documentId } });
 }
+
+export async function updateDocumentContent(
+  documentId: string,
+  userId: string,
+  content: unknown,
+): Promise<void> {
+  if (
+    typeof content !== "object" ||
+    content === null ||
+    Array.isArray(content) ||
+    (content as { type?: unknown }).type !== "doc"
+  ) {
+    throw new Error("Invalid document content.");
+  }
+
+  await requireOwner(documentId, userId);
+  await prisma.document.update({
+    where: { id: documentId },
+    data: { content: content as object },
+  });
+}
