@@ -1,0 +1,107 @@
+import "server-only";
+import { prisma } from "./prisma";
+import { resolveAccess } from "./permissions";
+import { validateDocumentTitle } from "./validate";
+
+export type DocumentListItem = {
+  id: string;
+  title: string;
+  updatedAt: Date;
+};
+
+export type DocumentDetail = DocumentListItem & {
+  ownerId: string;
+  content: unknown;
+  createdAt: Date;
+  access: { isOwner: boolean; canView: boolean; canEdit: boolean };
+};
+
+export async function listDocuments(ownerId: string): Promise<DocumentListItem[]> {
+  return prisma.document.findMany({
+    where: { ownerId },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, title: true, updatedAt: true },
+  });
+}
+
+export async function getDocumentForUser(
+  documentId: string,
+  userId: string,
+): Promise<DocumentDetail | null> {
+  const doc = await prisma.document.findUnique({
+    where: { id: documentId },
+    include: { shares: { select: { userId: true, role: true } } },
+  });
+  if (!doc) return null;
+
+  const access = resolveAccess({
+    userId,
+    docOwnerId: doc.ownerId,
+    shares: doc.shares,
+  });
+  if (!access.canView) return null;
+
+  return {
+    id: doc.id,
+    title: doc.title,
+    content: doc.content,
+    ownerId: doc.ownerId,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+    access,
+  };
+}
+
+export async function createDocument(
+  ownerId: string,
+  rawTitle: string,
+): Promise<{ id: string; title: string }> {
+  const title = validateDocumentTitle(rawTitle);
+  if (!title.ok) throw new Error(title.error);
+
+  const doc = await prisma.document.create({
+    data: { ownerId, title: title.title },
+    select: { id: true, title: true },
+  });
+  return doc;
+}
+
+async function requireOwner(documentId: string, userId: string) {
+  const doc = await prisma.document.findUnique({
+    where: { id: documentId },
+    include: { shares: { select: { userId: true, role: true } } },
+  });
+  if (!doc) throw new Error("Document not found.");
+
+  const access = resolveAccess({
+    userId,
+    docOwnerId: doc.ownerId,
+    shares: doc.shares,
+  });
+  if (!access.canEdit) throw new Error("You do not have edit access to this document.");
+
+  return doc;
+}
+
+export async function renameDocument(
+  documentId: string,
+  userId: string,
+  rawTitle: string,
+): Promise<{ id: string; title: string }> {
+  const title = validateDocumentTitle(rawTitle);
+  if (!title.ok) throw new Error(title.error);
+
+  await requireOwner(documentId, userId);
+
+  const doc = await prisma.document.update({
+    where: { id: documentId },
+    data: { title: title.title },
+    select: { id: true, title: true },
+  });
+  return doc;
+}
+
+export async function deleteDocument(documentId: string, userId: string): Promise<void> {
+  await requireOwner(documentId, userId);
+  await prisma.document.delete({ where: { id: documentId } });
+}

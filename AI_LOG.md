@@ -6,6 +6,14 @@ Entry format: **date · decision/change · driven by · rationale · verified ho
 
 ---
 
+- **2026-12-19 · M2 scope cut: no content editing until M3** · AI proposal, user approved via module plan · document pages ship title CRUD + placeholder body; TipTap + content save/reopen is M3, so the graded "save and reopen" flow is covered once rather than twice with a throwaway textarea · verified: build + lint + 10 tests pass; owner/non-owner rendering verified via curl.
+
+- **2026-12-19 · Permission logic extracted to pure `resolveAccess()` in M2, ahead of M5** · AI proposal · lets the meaningful automated test (role matrix: owner/editor-share/viewer-share/stranger/no-user) exist now; M5 plugs real share rows into the same call sites without rewrites · verified: 7 permissions tests green.
+
+- **2026-12-19 · SSL mode pinned to `sslmode=verify-full` in connection strings** · user reported the pg warning; AI fixed · pg-connection-string currently treats require/prefer/verify-ca as verify-full but weakens them in pg v9 — pinning the strongest mode explicitly keeps today's behavior and silences the warning · verified: fresh dev server shows no warning; DB reachable.
+
+- **2026-12-19 · cacheComponents: `await params` pushed inside `<Suspense>` on /documents/[id]** · AI fix during M2 · the build's prerender validation rejects request-derived reads at the page top level (same rule as cookies); passing the params promise into the boundary component keeps the static shell · verified: production build passes with PPR shell on all routes.
+
 - **2026-12-19 · M1 user switcher implemented per cacheComponents auth guide** · AI implementation following in-repo Next.js docs · cookie `ajaia_uid` (httpOnly, 1y) holds a seeded user id; `getCurrentUser()` uses `use cache: private` and falls back to the first seeded user when no/forged cookie, so there is no login page to build; `listUsers()` cached with `use cache`; Server Action `switchUser` validates the id against the DB before setting the cookie and revalidates the layout; cookie reads live inside `<Suspense>` boundaries (build error otherwise with cacheComponents) · verified: `/` redirects to `/documents`; build passes with PPR; curl shows correct selected user for no-cookie, jordan-cookie, and bogus-cookie cases; actual dropdown click needs manual browser check.
 
 - **2026-12-19 · Files/scripts touching the DB run ad-hoc via `npx tsx` from the project root** · AI practice · one-off verification scripts must live inside the project (temp dir can't resolve node_modules) and are deleted after use · verified: seed + ad-hoc user query executed this way.

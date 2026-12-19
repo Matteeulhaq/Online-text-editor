@@ -31,9 +31,10 @@ The installed Next.js (16.5.3) may differ from training data — APIs, conventio
 
 Fresh `create-next-app` scaffold, App Router only (no Pages Router):
 
-- `src/app/` — routes. `layout.tsx` (root layout: Geist fonts + `AppHeader`), `page.tsx` (redirects to `/documents`), `documents/page.tsx` (placeholder until M2), `actions/user.ts` (Server Actions)
-- `src/lib/` — `prisma.ts` (client singleton), `session.ts` (simulated auth), `validate.ts` (+ test)
-- `src/components/` — `app-header.tsx`, `user-switcher.tsx`
+- `src/app/` — routes. `layout.tsx` (root layout: Geist fonts + `AppHeader`), `page.tsx` (redirects to `/documents`), `documents/page.tsx` (owned-docs list + new-document button), `documents/[id]/page.tsx` (detail: editable title, delete; body is a placeholder until M3), `actions/user.ts` + `actions/documents.ts` (Server Actions)
+- `src/lib/` — `prisma.ts` (client singleton), `session.ts` (simulated auth), `documents.ts` (data access; access checks via `permissions.ts`), `permissions.ts` (`resolveAccess` — owner/EDITOR/VIEWER matrix, pure + tested), `validate.ts` (+ test)
+- `src/components/` — `app-header.tsx`, `user-switcher.tsx`, `new-document-button.tsx`, `document-title.tsx`, `delete-document-button.tsx`
+- Access pattern for request-derived data (cookies AND `params`) with cacheComponents: pass the promise/value down and `await` it inside a `<Suspense>` boundary component — top-level awaits in page/layout bodies fail the prerender validation
 - `prisma/` — `schema.prisma` (User, Document, DocumentShare, ShareRole enum), `migrations/`, `seed.ts`
 - TypeScript strict, path alias `@/*` → `src/*` (see `tsconfig.json`)
 - Tailwind CSS v4 loaded through Turbopack rules in `next.config.ts` (no `postcss.config`; styles in `src/app/globals.css`, theme via `@theme`)
