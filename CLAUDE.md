@@ -9,13 +9,19 @@ Take-home assignment for Ajaia (Full Stack Product Engineer): a lightweight coll
 ## Commands
 
 ```bash
-npm run dev     # dev server (http://localhost:3000), Turbopack
-npm run build   # production build
-npm run start   # serve production build
-npm run lint    # ESLint
+npm run dev                        # dev server (http://localhost:3000), Turbopack
+npm run build                      # production build (fails on cacheComponents violations)
+npm run start                      # serve production build
+npm run lint                       # ESLint
+npm test                           # vitest run (all tests)
+npx vitest run <path>              # run a single test file
+npx prisma migrate dev             # apply schema migrations (needs DATABASE_URL in .env)
+npx prisma db seed                 # seed the 4 demo users (prisma/seed.ts via tsx)
+npx prisma generate                # regenerate client into src/generated/prisma (also runs on postinstall)
+npx patch-package                  # reapply the committed vitest fix (also runs on postinstall)
 ```
 
-No test framework is installed yet. When adding tests, record the command here (including how to run a single test).
+`DATABASE_URL` lives in `.env` (gitignored; `.env.example` is the committed placeholder). It must be a **pooled** Neon connection string. `src/generated/prisma` is gitignored output of `prisma generate`.
 
 ## Critical: this is NOT stock Next.js
 
@@ -25,17 +31,22 @@ The installed Next.js (16.5.3) may differ from training data — APIs, conventio
 
 Fresh `create-next-app` scaffold, App Router only (no Pages Router):
 
-- `src/app/` — routes (`layout.tsx` root layout with Geist fonts, `page.tsx` home). No API routes, data layer, or pages beyond the default yet.
-- TypeScript strict, path alias `@/*` → `src/*` (see `tsconfig.json`).
-- Tailwind CSS v4 loaded through Turbopack rules in `next.config.ts` (no `postcss.config`; styles in `src/app/globals.css`, theme via `@theme`).
-- `next.config.ts` enables `cacheComponents: true` and `partialPrefetching: true` — dynamic/uncached data fetching must follow the `cacheComponents` conventions (see `app/getting-started/caching.md` and `revalidating.md`); do not remove these flags without asking.
-- ESLint 10 with `eslint-config-next` (`eslint.config.mjs`).
+- `src/app/` — routes. `layout.tsx` (root layout: Geist fonts + `AppHeader`), `page.tsx` (redirects to `/documents`), `documents/page.tsx` (placeholder until M2), `actions/user.ts` (Server Actions)
+- `src/lib/` — `prisma.ts` (client singleton), `session.ts` (simulated auth), `validate.ts` (+ test)
+- `src/components/` — `app-header.tsx`, `user-switcher.tsx`
+- `prisma/` — `schema.prisma` (User, Document, DocumentShare, ShareRole enum), `migrations/`, `seed.ts`
+- TypeScript strict, path alias `@/*` → `src/*` (see `tsconfig.json`)
+- Tailwind CSS v4 loaded through Turbopack rules in `next.config.ts` (no `postcss.config`; styles in `src/app/globals.css`, theme via `@theme`)
+- `next.config.ts` enables `cacheComponents: true` and `partialPrefetching: true` — dynamic/uncached data fetching must follow the `cacheComponents` conventions (see `app/getting-started/caching.md` and `revalidating.md`); cookies and other request reads must sit inside `<Suspense>` boundaries; do not remove these flags without asking
+- ESLint 10 with `eslint-config-next` (`eslint.config.mjs`)
 
 Locked stack decisions (made by the user — do not change without asking):
 
 - Editor: TipTap (M3)
-- Database: Postgres on Neon, free tier (M1)
-- Auth: seeded user switcher — a dropdown to act as one of 3-4 seeded users, no passwords (M1/M5)
-- Deployment: Vercel, needs a GitHub repo (repo not initialized yet)
+- Database: Postgres on Neon, free tier (M1) — connected, migrated, seeded
+- ORM: Prisma 7.10.1 stable (user chose Prisma; 8.0.0-RC contract-first rewrite was rejected as too risky). Client is Rust-free → `@prisma/adapter-pg` driver adapter required; instantiate via the singleton in `src/lib/prisma.ts`. Prisma 7 config lives in `prisma.config.ts` (no `.env` auto-loading — `dotenv/config` imported there); migrations in `prisma/migrations`
+- Auth: seeded user switcher — cookie `ajaia_uid` + dropdown (no passwords). Session helpers in `src/lib/session.ts` (`getCurrentUser` = `use cache: private`, fallback to first seeded user); switching is Server Action `src/app/actions/user.ts`; cookie reads must sit inside `<Suspense>` boundaries
+- Testing: Vitest 4.1.12 + vite 7 + jsdom. **`patches/vitest+4.1.12.patch` is load-bearing** — without it, vitest's module evaluator imports externals under uppercase drive-letter URLs while vite-node evaluates under lowercase, splitting `@vitest/runner` into two Node instances so `describe` loses runner state (fails as "Cannot read properties of undefined (reading 'config')"). Applied via postinstall (`patch-package`). Do not remove
+- Deployment: Vercel, needs a GitHub repo (repo not created yet)
 
-Still open when relevant: ORM choice (Drizzle vs Prisma), test framework, whether M4 import supports `.docx` or only `.txt`/`.md`, `git init` + GitHub repo creation, deleting the stray `ajaia/` subfolder (contains only `node_modules/next`, likely create-next-app leftover).
+Still open when relevant: whether M4 import supports `.docx` or only `.txt`/`.md`, GitHub repo creation (M6).
