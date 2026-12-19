@@ -1,0 +1,1 @@
+Paste the unlisted Loom/YouTube URL of the walkthrough video here after recording (script: VIDEO_SCRIPT.md).
