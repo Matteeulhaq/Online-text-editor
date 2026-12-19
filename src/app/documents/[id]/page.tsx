@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, listUsers } from "@/lib/session";
 import { getDocumentForUser } from "@/lib/documents";
+import { listShares } from "@/lib/shares";
 import { DocumentTitle } from "@/components/document-title";
 import { DeleteDocumentButton } from "@/components/delete-document-button";
 import { DocumentEditor } from "@/components/document-editor";
+import { SharePanel, type ShareEntry } from "@/components/share-panel";
 
 export const metadata = { title: "Document" };
 
@@ -22,6 +24,13 @@ async function DocumentView({
     notFound();
   }
 
+  const shares = doc.access.isOwner ? await listShares(doc.id) : [];
+  const allUsers = doc.access.isOwner ? await listUsers() : [];
+  const sharedUserIds = new Set(shares.map((s) => s.userId));
+  const candidates = allUsers.filter(
+    (candidate) => candidate.id !== doc.ownerId && !sharedUserIds.has(candidate.id),
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
@@ -33,7 +42,10 @@ async function DocumentView({
         {doc.access.isOwner && <DeleteDocumentButton documentId={doc.id} />}
       </div>
       <p className="text-xs text-zinc-400">
-        Created {new Date(doc.createdAt).toLocaleString()} · Updated{" "}
+        {doc.access.isOwner
+          ? "You own this document"
+          : `Shared by ${doc.ownerName}`}{" "}
+        · Created {new Date(doc.createdAt).toLocaleString()} · Updated{" "}
         {new Date(doc.updatedAt).toLocaleString()}
       </p>
       <DocumentEditor
@@ -45,6 +57,9 @@ async function DocumentView({
         }
         canEdit={doc.access.canEdit}
       />
+      {doc.access.isOwner && (
+        <SharePanel documentId={doc.id} shares={shares as ShareEntry[]} candidates={candidates} />
+      )}
     </div>
   );
 }

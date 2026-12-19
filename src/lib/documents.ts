@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { resolveAccess } from "./permissions";
+import { partitionAccessible, type AccessibleDocument } from "./partition";
 import { validateDocumentTitle } from "./validate";
 
 export type DocumentListItem = {
@@ -9,8 +10,11 @@ export type DocumentListItem = {
   updatedAt: Date;
 };
 
+export { partitionAccessible, type AccessibleDocument };
+
 export type DocumentDetail = DocumentListItem & {
   ownerId: string;
+  ownerName: string;
   content: unknown;
   createdAt: Date;
   access: { isOwner: boolean; canView: boolean; canEdit: boolean };
@@ -24,13 +28,33 @@ export async function listDocuments(ownerId: string): Promise<DocumentListItem[]
   });
 }
 
+export async function listAccessibleDocuments(userId: string): Promise<{
+  owned: AccessibleDocument[];
+  shared: AccessibleDocument[];
+}> {
+  const rows = await prisma.document.findMany({
+    where: {
+      OR: [{ ownerId: userId }, { shares: { some: { userId } } }],
+    },
+    orderBy: { updatedAt: "desc" },
+    include: {
+      owner: { select: { name: true } },
+      shares: { select: { userId: true, role: true } },
+    },
+  });
+  return partitionAccessible(rows, userId);
+}
+
 export async function getDocumentForUser(
   documentId: string,
   userId: string,
 ): Promise<DocumentDetail | null> {
   const doc = await prisma.document.findUnique({
     where: { id: documentId },
-    include: { shares: { select: { userId: true, role: true } } },
+    include: {
+      owner: { select: { name: true } },
+      shares: { select: { userId: true, role: true } },
+    },
   });
   if (!doc) return null;
 
@@ -46,6 +70,7 @@ export async function getDocumentForUser(
     title: doc.title,
     content: doc.content,
     ownerId: doc.ownerId,
+    ownerName: doc.owner.name,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
     access,
@@ -66,7 +91,11 @@ export async function createDocument(
   return doc;
 }
 
-async function requireOwner(documentId: string, userId: string) {
+async function requireAccess(
+  documentId: string,
+  userId: string,
+  level: "edit" | "own",
+) {
   const doc = await prisma.document.findUnique({
     where: { id: documentId },
     include: { shares: { select: { userId: true, role: true } } },
@@ -78,7 +107,14 @@ async function requireOwner(documentId: string, userId: string) {
     docOwnerId: doc.ownerId,
     shares: doc.shares,
   });
-  if (!access.canEdit) throw new Error("You do not have edit access to this document.");
+  const allowed = level === "own" ? access.isOwner : access.canEdit;
+  if (!allowed) {
+    throw new Error(
+      level === "own"
+        ? "Only the owner can delete this document."
+        : "You do not have edit access to this document.",
+    );
+  }
 
   return doc;
 }
@@ -91,7 +127,7 @@ export async function renameDocument(
   const title = validateDocumentTitle(rawTitle);
   if (!title.ok) throw new Error(title.error);
 
-  await requireOwner(documentId, userId);
+  await requireAccess(documentId, userId, "edit");
 
   const doc = await prisma.document.update({
     where: { id: documentId },
@@ -102,7 +138,7 @@ export async function renameDocument(
 }
 
 export async function deleteDocument(documentId: string, userId: string): Promise<void> {
-  await requireOwner(documentId, userId);
+  await requireAccess(documentId, userId, "own");
   await prisma.document.delete({ where: { id: documentId } });
 }
 
@@ -130,7 +166,7 @@ export async function updateDocumentContent(
     throw new Error("Invalid document content.");
   }
 
-  await requireOwner(documentId, userId);
+  await requireAccess(documentId, userId, "edit");
   await prisma.document.update({
     where: { id: documentId },
     data: { content: content as object },
